@@ -1,0 +1,58 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - enifiles_net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      WORKER_URL: http://worker:4000
+    expose:
+      - "3000"
+    depends_on:
+      - worker
+    networks:
+      - enifiles_net
+
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      WORKER_PORT: 4000
+    expose:
+      - "4000"
+    networks:
+      - enifiles_net
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  enifiles_net:
+    driver: bridge

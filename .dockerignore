@@ -1,0 +1,8 @@
+node_modules
+.next
+tmp
+.git
+worker/node_modules
+worker/dist
+.env
+.env*.local
