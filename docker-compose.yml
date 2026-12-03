@@ -1,26 +1,9 @@
 services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    environment:
-      DOMAIN: ${DOMAIN:-localhost}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - web
-    networks:
-      - enifiles_net
-
   web:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: enifiles-web
     restart: unless-stopped
     env_file:
       - .env
@@ -33,11 +16,13 @@ services:
       - worker
     networks:
       - enifiles_net
+      - caddy_shared_net
 
   worker:
     build:
       context: ./worker
       dockerfile: Dockerfile
+    container_name: enifiles-worker
     restart: unless-stopped
     env_file:
       - .env
@@ -49,10 +34,8 @@ services:
     networks:
       - enifiles_net
 
-volumes:
-  caddy_data:
-  caddy_config:
-
 networks:
   enifiles_net:
     driver: bridge
+  caddy_shared_net:
+    external: true
