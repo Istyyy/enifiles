@@ -4,6 +4,7 @@ import * as React from "react";
 import { Search, ArrowRight, FileImage, FileText, Archive, Braces, Shield, X } from "lucide-react";
 import { type WorkspaceTab } from "@/types/common";
 import { cn } from "@/lib/utils";
+import { useModalFocus } from "@/lib/use-modal-focus";
 
 export interface CommandItem {
   id: string;
@@ -124,6 +125,7 @@ export function CommandPalette({
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const panelRef = useModalFocus<HTMLDivElement>(open, onClose);
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -136,19 +138,13 @@ export function CommandPalette({
     );
   }, [query]);
 
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 20);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const activeOptionId = filtered[activeIndex]
+    ? `command-option-${filtered[activeIndex].id}`
+    : undefined;
 
   if (!open) return null;
 
   const handleKeyDown = (e: React.KeyboardEvent): void => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
-      return;
-    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
@@ -180,7 +176,9 @@ export function CommandPalette({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl bg-surface shadow-md"
+        ref={panelRef}
+        tabIndex={-1}
+        className="w-full max-w-xl overflow-hidden rounded-xl bg-surface shadow-md focus:outline-none"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
@@ -195,6 +193,11 @@ export function CommandPalette({
               setActiveIndex(0);
             }}
             placeholder="Ketik format atau aksi (mis. png to svg, docx, compress, exif)..."
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-palette-list"
+            aria-autocomplete="list"
+            aria-activedescendant={activeOptionId}
             className="min-h-8 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
           <button
@@ -207,7 +210,7 @@ export function CommandPalette({
           </button>
         </div>
 
-        <ul className="max-h-80 overflow-y-auto p-2" role="listbox">
+        <ul id="command-palette-list" className="max-h-80 overflow-y-auto p-2" role="listbox">
           {filtered.length === 0 ? (
             <li className="px-3 py-8 text-center text-sm text-muted-foreground">
               Tidak ada aksi yang cocok untuk &ldquo;{query}&rdquo;.
@@ -216,9 +219,12 @@ export function CommandPalette({
             filtered.map((item, index) => {
               const isActive = index === activeIndex;
               return (
-                <li key={item.id} role="option" aria-selected={isActive}>
+                <li key={item.id} role="presentation">
                   <button
                     type="button"
+                    role="option"
+                    id={`command-option-${item.id}`}
+                    aria-selected={isActive}
                     onClick={() => {
                       onSelectCommand(item);
                       onClose();

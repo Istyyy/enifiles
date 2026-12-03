@@ -5,6 +5,7 @@ import { Check, Copy, QrCode, X } from "lucide-react";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useModalFocus } from "@/lib/use-modal-focus";
 
 interface ShareModalProps {
   open: boolean;
@@ -23,6 +24,8 @@ export function ShareModal({
 }: ShareModalProps): React.ReactElement | null {
   const [qrDataUrl, setQrDataUrl] = React.useState<string>("");
   const [copied, setCopied] = React.useState(false);
+  const [copyError, setCopyError] = React.useState<string | null>(null);
+  const panelRef = useModalFocus<HTMLDivElement>(open, onClose);
 
   React.useEffect(() => {
     if (!open || !shareUrl) return;
@@ -48,10 +51,11 @@ export function ShareModal({
   const handleCopy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(shareUrl);
+      setCopyError(null);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // ignore
+      setCopyError("Penyalinan otomatis diblokir browser. Salin manual dari kolom URL di bawah.");
     }
   };
 
@@ -67,11 +71,13 @@ export function ShareModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Bagikan Link Sementara"
+      aria-labelledby="share-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl bg-surface p-6 shadow-md"
+        ref={panelRef}
+        tabIndex={-1}
+        className="w-full max-w-md rounded-xl bg-surface p-6 shadow-md focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -80,7 +86,10 @@ export function ShareModal({
               <QrCode className="h-3.5 w-3.5" />
               Expiring Share Link
             </Badge>
-            <h3 className="text-base font-semibold tracking-tight text-foreground">
+            <h3
+              id="share-modal-title"
+              className="text-base font-semibold tracking-tight text-foreground"
+            >
               {filename}
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -102,11 +111,24 @@ export function ShareModal({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={qrDataUrl} alt="QR Code Share Link" className="h-48 w-48" />
           ) : (
-            <div className="flex h-48 w-48 items-center justify-center text-xs text-slate-500">
+            <div
+              role="status"
+              className="flex h-48 w-48 items-center justify-center text-xs text-slate-500"
+            >
               Membuat QR Code...
             </div>
           )}
         </div>
+
+        <p className="sr-only" role="status" aria-live="polite">
+          {copied ? "Link tersalin ke clipboard." : ""}
+        </p>
+
+        {copyError && (
+          <div role="alert" className="mt-4 rounded-lg bg-danger-bg px-3 py-2 text-xs text-danger">
+            {copyError}
+          </div>
+        )}
 
         <div className="mt-4 flex items-center gap-2">
           <input

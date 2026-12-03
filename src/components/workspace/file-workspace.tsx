@@ -26,27 +26,24 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { useWorkspace } from "@/components/workspace-context";
-import { DataToolsPanel } from "@/components/workspace/data-tools-panel";
-import { PdfToolsPanel } from "@/components/workspace/pdf-tools-panel";
-import {
-  compressFilesToArchive,
-  type CompressionLevelPreset,
-} from "@/lib/engines/archive-engine";
-import {
-  markdownToHtmlLocal,
-  parseStructuredInput,
-  serializeStructuredOutput,
-  type StructuredFormat,
-} from "@/lib/engines/data-engine";
-import { stripFileMetadata } from "@/lib/engines/exif-engine";
-import {
-  compressImageFile,
-  convertImageFile,
-  imagesToPdfBlob,
-  type AspectPreset,
-  type SvgTraceMode,
-} from "@/lib/engines/image-engine";
-import { convertPdfToImagesZip, extractPdfText } from "@/lib/engines/pdf-engine";
+import dynamic from "next/dynamic";
+import type { CompressionLevelPreset } from "@/lib/engines/archive-engine";
+import type { StructuredFormat } from "@/lib/engines/data-engine";
+import type { AspectPreset, SvgTraceMode } from "@/lib/engines/image-engine";
+
+// Engine berat dimuat saat aksi dipakai, bukan di chunk awal setiap rute.
+const archiveEngine = () => import("@/lib/engines/archive-engine");
+const dataEngine = () => import("@/lib/engines/data-engine");
+const exifEngine = () => import("@/lib/engines/exif-engine");
+const imageEngine = () => import("@/lib/engines/image-engine");
+const pdfEngine = () => import("@/lib/engines/pdf-engine");
+
+const DataToolsPanel = dynamic(() =>
+  import("@/components/workspace/data-tools-panel").then((mod) => mod.DataToolsPanel)
+);
+const PdfToolsPanel = dynamic(() =>
+  import("@/components/workspace/pdf-tools-panel").then((mod) => mod.PdfToolsPanel)
+);
 import {
   classifyExtension,
   detectMagicFormat,
@@ -351,6 +348,7 @@ export function FileWorkspace({
 
       if (currentTab === "compress") {
         if (compressMode === "strip-exif") {
+          const { stripFileMetadata } = await exifEngine();
           const stripped = await stripFileMetadata(item.file);
           const url = URL.createObjectURL(stripped.blob);
           updateItem(item.id, {
@@ -365,6 +363,7 @@ export function FileWorkspace({
         }
 
         if (compressMode === "zip" || compressMode === "tar.gz") {
+          const { compressFilesToArchive } = await archiveEngine();
           const blob = await compressFilesToArchive([item.file], compressMode, archiveLevel);
           const url = URL.createObjectURL(blob);
           updateItem(item.id, {
@@ -380,6 +379,7 @@ export function FileWorkspace({
 
         // Smart compress
         if (cat === "image" || cat === "svg" || cat === "heic") {
+          const { compressImageFile } = await imageEngine();
           const compressed = await compressImageFile(item.file, quality, parsedMaxWidth);
           const url = URL.createObjectURL(compressed.blob);
           updateItem(item.id, {
@@ -400,6 +400,7 @@ export function FileWorkspace({
         }
 
         // Fallback untuk file lain: arsipkan menjadi .zip
+        const { compressFilesToArchive } = await archiveEngine();
         const zipBlob = await compressFilesToArchive([item.file], "zip", archiveLevel);
         const url = URL.createObjectURL(zipBlob);
         updateItem(item.id, {
@@ -418,6 +419,7 @@ export function FileWorkspace({
       const selectedTargetObj = effectiveTargets.find((t) => t.value === target);
 
       if (target === "zip" || target === "tar.gz") {
+        const { compressFilesToArchive } = await archiveEngine();
         const blob = await compressFilesToArchive([item.file], target, archiveLevel);
         updateItem(item.id, {
           status: "completed",
@@ -437,6 +439,7 @@ export function FileWorkspace({
 
       // Client-side conversions
       if (cat === "image" || cat === "svg" || cat === "heic") {
+        const { convertImageFile } = await imageEngine();
         const res = await convertImageFile(item.file, target, {
           quality,
           maxWidth: parsedMaxWidth,
@@ -459,6 +462,7 @@ export function FileWorkspace({
       if (cat === "pdf") {
         if (target === "png-zip" || target === "jpeg-zip") {
           const fmt = target === "png-zip" ? "png" : "jpeg";
+          const { convertPdfToImagesZip } = await pdfEngine();
           const zipBlob = await convertPdfToImagesZip(item.file, fmt);
           updateItem(item.id, {
             status: "completed",
@@ -471,6 +475,7 @@ export function FileWorkspace({
           return;
         }
         if (target === "txt") {
+          const { extractPdfText } = await pdfEngine();
           const txtBlob = await extractPdfText(item.file);
           updateItem(item.id, {
             status: "completed",
@@ -487,6 +492,7 @@ export function FileWorkspace({
       if (cat === "document" && (ext === "md" || ext === "markdown")) {
         const raw = await item.file.text();
         if (target === "html") {
+          const { markdownToHtmlLocal } = await dataEngine();
           const html = markdownToHtmlLocal(raw, item.file.name);
           const blob = new Blob([html], { type: "text/html;charset=utf-8" });
           updateItem(item.id, {
@@ -526,6 +532,7 @@ export function FileWorkspace({
                   : "json";
         const input =
           srcFmt === "xlsx" ? new Uint8Array(await item.file.arrayBuffer()) : await item.file.text();
+        const { parseStructuredInput, serializeStructuredOutput } = await dataEngine();
         const parsed = parseStructuredInput(input, srcFmt);
         const out = serializeStructuredOutput(parsed, target as StructuredFormat);
         updateItem(item.id, {
@@ -567,6 +574,7 @@ export function FileWorkspace({
     if (imageFiles.length === 0) return;
 
     try {
+      const { imagesToPdfBlob } = await imageEngine();
       const pdfBlob = await imagesToPdfBlob(imageFiles);
       const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement("a");
@@ -582,6 +590,7 @@ export function FileWorkspace({
   const handleBundleAllToArchive = async (fmt: "zip" | "tar.gz"): Promise<void> => {
     if (queue.length === 0) return;
     try {
+      const { compressFilesToArchive } = await archiveEngine();
       const blob = await compressFilesToArchive(
         queue.map((q) => q.file),
         fmt,
@@ -605,6 +614,7 @@ export function FileWorkspace({
     const files = completedLocal.map(
       (q) => new File([q.resultBlob!], q.resultFilename || q.file.name)
     );
+    const { compressFilesToArchive } = await archiveEngine();
     const zipBlob = await compressFilesToArchive(files, "zip", "normal");
     const url = URL.createObjectURL(zipBlob);
     const a = document.createElement("a");
@@ -628,6 +638,19 @@ export function FileWorkspace({
     (q) => q.status === "completed" && q.resultBlob
   ).length;
 
+  const processingCount = queue.filter(
+    (q) => q.status === "processing" || q.status === "uploading"
+  ).length;
+  const failedCount = queue.filter((q) => q.status === "error").length;
+  const liveMessage =
+    processingCount > 0
+      ? `Memproses ${processingCount} file.`
+      : failedCount > 0
+        ? `${failedCount} file gagal diproses.`
+        : completedWithBlobCount > 0
+          ? `${completedWithBlobCount} file selesai diproses.`
+          : "";
+
   const getItemLocation = (item: QueueItem): ProcessingLocation => {
     if (currentTab === "compress") {
       if (compressMode === "strip-exif") return "browser";
@@ -649,15 +672,40 @@ export function FileWorkspace({
           aria-label="Mode Workspace EniFiles"
           className="inline-flex flex-wrap gap-1.5 rounded-xl bg-surface p-1.5"
         >
-          {TABS.map((tab) => {
+          {TABS.map((tab, index) => {
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`workspace-tab-${tab.id}`}
                 role="tab"
                 type="button"
+                tabIndex={active ? 0 : -1}
                 aria-selected={active}
+                aria-controls={`workspace-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    const next = TABS[(index + 1) % TABS.length]!;
+                    setActiveTab(next.id);
+                    document.getElementById(`workspace-tab-${next.id}`)?.focus();
+                  } else if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    const prev = TABS[(index - 1 + TABS.length) % TABS.length]!;
+                    setActiveTab(prev.id);
+                    document.getElementById(`workspace-tab-${prev.id}`)?.focus();
+                  } else if (e.key === "Home") {
+                    e.preventDefault();
+                    setActiveTab(TABS[0]!.id);
+                    document.getElementById(`workspace-tab-${TABS[0]!.id}`)?.focus();
+                  } else if (e.key === "End") {
+                    e.preventDefault();
+                    const last = TABS[TABS.length - 1]!;
+                    setActiveTab(last.id);
+                    document.getElementById(`workspace-tab-${last.id}`)?.focus();
+                  }
+                }}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 font-mono text-xs uppercase transition-colors cursor-pointer",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
@@ -673,6 +721,16 @@ export function FileWorkspace({
           })}
         </div>
       )}
+
+      <div
+        role={!hideTabs ? "tabpanel" : undefined}
+        id={!hideTabs ? `workspace-panel-${currentTab}` : undefined}
+        aria-labelledby={!hideTabs ? `workspace-tab-${currentTab}` : undefined}
+        className="space-y-6"
+      >
+        <p role="status" aria-live="polite" className="sr-only">
+          {liveMessage}
+        </p>
 
       {/* Quick Compression Mode Selector untuk /compress */}
       {toolKind === "compress-all" && (
@@ -755,76 +813,76 @@ export function FileWorkspace({
       {currentTab === "pdf" && <PdfToolsPanel />}
       {currentTab === "data" && <DataToolsPanel />}
 
-      {(currentTab === "convert" || currentTab === "compress") && (
-        <>
-          {/* Unified Dropzone */}
-          <Card
-            className={cn(
-              "border border-dashed p-8 text-center transition-colors sm:p-10",
-              isDragging
-                ? "border-accent bg-accent-soft"
-                : "border-border-strong/50 bg-surface hover:border-accent/60"
-            )}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              void addFiles(e.dataTransfer.files);
-            }}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={accept}
-              multiple
-              onChange={(e) => {
-                if (e.target.files) void addFiles(e.target.files);
-                e.target.value = "";
+        {(currentTab === "convert" || currentTab === "compress") && (
+          <>
+            {/* Unified Dropzone */}
+            <Card
+              className={cn(
+                "border border-dashed p-8 text-center transition-colors sm:p-10",
+                isDragging
+                  ? "border-accent bg-accent-soft"
+                  : "border-border-strong/50 bg-surface hover:border-accent/60"
+              )}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
               }}
-              className="hidden"
-            />
-            <div className="mx-auto flex max-w-lg flex-col items-center gap-3">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                <UploadCloud className="h-7 w-7" aria-hidden="true" />
-              </span>
-              <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                {dropzoneTitle ??
-                  (currentTab === "convert"
-                    ? "Tarik & lepas file apa saja untuk dikonversi"
-                    : compressMode === "zip"
-                      ? "Tarik & lepas file apa saja untuk dikemas menjadi .ZIP"
-                      : compressMode === "tar.gz"
-                        ? "Tarik & lepas file apa saja untuk dikemas menjadi .TAR.GZ"
-                        : compressMode === "strip-exif"
-                          ? "Tarik & lepas foto atau PDF untuk menghapus metadata/EXIF"
-                          : "Tarik & lepas gambar, PDF, atau file untuk dikompresi")}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {dropzoneHint ?? (
-                  <>
-                    Mendukung gambar (PNG, JPG, WebP, AVIF, HEIC, SVG), dokumen (DOCX, XLSX, PPTX,
-                    MD, PDF), data (CSV, JSON, YAML, XML), hingga arsip ZIP/TAR.GZ. Anda juga bisa
-                    paste gambar (<kbd className="rounded border border-border px-1.5 py-0.5 text-xs">Ctrl+V</kbd>).
-                  </>
-                )}
-              </p>
-              <div className="mt-2 flex flex-wrap justify-center gap-3">
-                <Button variant="primary" onClick={() => fileInputRef.current?.click()}>
-                  Pilih File dari Perangkat
-                </Button>
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                void addFiles(e.dataTransfer.files);
+              }}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={accept}
+                multiple
+                onChange={(e) => {
+                  if (e.target.files) void addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+                className="hidden"
+              />
+              <div className="mx-auto flex max-w-lg flex-col items-center gap-3">
+                <h2 className="inline-flex items-center justify-center gap-2.5 text-lg font-semibold tracking-tight text-foreground">
+                  <UploadCloud className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                  <span>
+                    {dropzoneTitle ??
+                      (currentTab === "convert"
+                        ? "Tarik & lepas file apa saja untuk dikonversi"
+                        : compressMode === "zip"
+                          ? "Tarik & lepas file apa saja untuk dikemas menjadi .ZIP"
+                          : compressMode === "tar.gz"
+                            ? "Tarik & lepas file apa saja untuk dikemas menjadi .TAR.GZ"
+                            : compressMode === "strip-exif"
+                              ? "Tarik & lepas foto atau PDF untuk menghapus metadata/EXIF"
+                              : "Tarik & lepas gambar, PDF, atau file untuk dikompresi")}
+                  </span>
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {dropzoneHint ?? (
+                    <>
+                      Mendukung gambar (PNG, JPG, WebP, AVIF, HEIC, SVG), dokumen (DOCX, XLSX, PPTX,
+                      MD, PDF), data (CSV, JSON, YAML, XML), hingga arsip ZIP/TAR.GZ. Anda juga bisa
+                      paste gambar (<kbd className="rounded border border-border px-1.5 py-0.5 text-xs">Ctrl+V</kbd>).
+                    </>
+                  )}
+                </p>
+                <div className="mt-2 flex flex-wrap justify-center gap-3">
+                  <Button variant="primary" onClick={() => fileInputRef.current?.click()}>
+                    Pilih File dari Perangkat
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
 
-          {globalNotice && (
-            <div className="rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
-              {globalNotice}
-            </div>
-          )}
+            {globalNotice && (
+              <div role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+                {globalNotice}
+              </div>
+            )}
 
           {/* Contextual Controls */}
           <Card variant="muted" className="p-4 sm:p-5">
@@ -1096,7 +1154,12 @@ export function FileWorkspace({
                     </Button>
                   )}
 
-                  <Button variant="primary" size="sm" onClick={() => void handleProcessAll()}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    aria-busy={processingCount > 0}
+                    onClick={() => void handleProcessAll()}
+                  >
                     {currentTab === "convert" ? "Convert Semua" : "Compress Semua"}
                   </Button>
 
@@ -1352,6 +1415,7 @@ export function FileWorkspace({
           )}
         </>
       )}
+      </div>
 
       <ShareModal
         open={shareModalData.open}

@@ -104,4 +104,11 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* Spinner yang tidak berputar terbaca sebagai macet, bukan sebagai progres.
+     Umpan balik status tetap berjalan, hanya diperlambat. */
+  .animate-spin {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

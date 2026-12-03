@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Command, FileCode2, Moon, ShieldCheck, ShieldOff, Sun } from "lucide-react";
+import { Command, FileCode2, Menu, Moon, ShieldCheck, ShieldOff, Sun, X } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { useWorkspace } from "@/components/workspace-context";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const labelClass = "font-mono text-xs uppercase";
 export function Header(): React.ReactElement {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
   const {
     strictLocal,
     toggleStrictLocal,
@@ -48,6 +49,7 @@ export function Header(): React.ReactElement {
             onClick={() => {
               setActiveTab("convert");
               setPreferredTarget(null);
+              setMobileOpen(false);
             }}
             className="flex min-h-11 items-center gap-2.5 rounded-lg px-1 text-foreground transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted"
           >
@@ -144,8 +146,55 @@ export function Header(): React.ReactElement {
               <Sun className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
+            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted cursor-pointer md:hidden"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <nav
+          id="mobile-nav"
+          aria-label="Navigasi Mobile"
+          className="border-t border-border px-4 pb-4 pt-2 md:hidden"
+        >
+          <ul className="grid gap-1">
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex min-h-11 items-center rounded-lg px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                      labelClass,
+                      isActive
+                        ? "bg-accent-soft text-accent-hover"
+                        : "text-muted-foreground hover:bg-surface hover:text-foreground"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

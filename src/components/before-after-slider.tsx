@@ -87,7 +87,7 @@ export function BeforeAfterSlider({
           max={100}
           value={position}
           onChange={(e) => setPosition(Number(e.target.value))}
-          className="h-2 flex-1 cursor-pointer accent-accent"
+          className="h-11 flex-1 cursor-pointer touch-pan-y accent-accent"
         />
       </div>
     </div>

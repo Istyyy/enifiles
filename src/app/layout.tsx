@@ -53,8 +53,16 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
         <ThemeProvider>
           <WorkspaceProvider>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-accent-solid focus:px-4 focus:text-sm focus:font-medium focus:text-accent-foreground focus:ring-2 focus:ring-accent focus:ring-offset-2"
+            >
+              Lewati ke konten
+            </a>
             <Header />
-            <main className="flex-1">{children}</main>
+            <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+              {children}
+            </main>
             <Footer />
           </WorkspaceProvider>
         </ThemeProvider>

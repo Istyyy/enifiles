@@ -291,13 +291,13 @@ export function PdfToolsPanel(): React.ReactElement {
         </div>
 
         {error && (
-          <div className="mt-4 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
+          <div role="alert" className="mt-4 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
             {error}
           </div>
         )}
 
         {statusMessage && (
-          <div className="mt-4 rounded-lg bg-success-bg px-4 py-3 text-sm text-success">
+          <div role="status" aria-live="polite" className="mt-4 rounded-lg bg-success-bg px-4 py-3 text-sm text-success">
             {statusMessage}
           </div>
         )}

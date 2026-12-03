@@ -196,7 +196,7 @@ export function DataToolsPanel(): React.ReactElement {
       </div>
 
       {error && (
-        <div className="mt-4 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div role="alert" className="mt-4 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -251,8 +251,8 @@ export function DataToolsPanel(): React.ReactElement {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Preview Tabel (maks. 10 baris pertama)
           </p>
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <table className="w-full border-collapse text-left text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse border-t border-border text-left text-xs">
               <thead className="bg-surface-muted text-muted-foreground">
                 <tr>
                   {tableHeaders.map((h) => (
