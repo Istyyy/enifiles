@@ -22,8 +22,8 @@ next-env.d.ts
 npm-debug.log*
 
 #internal
-.DEPLOY.md
-.DESIGN.md
-.FOOTER.md
-.PRD.md
-.PRODUCT.md
+/DEPLOY.md
+/DESIGN.md
+/FOOTER.md
+/PRD.md
+/PRODUCT.md
