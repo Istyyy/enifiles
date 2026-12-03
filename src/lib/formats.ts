@@ -256,6 +256,10 @@ export interface SeoPairInfo {
   defaultTab: "convert" | "compress" | "pdf" | "data";
   presetTarget?: string;
   modeNote: string;
+  accept?: string;
+  dropzoneTitle: string;
+  dropzoneHint: string;
+  toolKind: "svg-trace" | "image" | "document" | "data";
 }
 
 export const SEO_CONVERSION_PAIRS: SeoPairInfo[] = [
@@ -269,6 +273,11 @@ export const SEO_CONVERSION_PAIRS: SeoPairInfo[] = [
     defaultTab: "convert",
     presetTarget: "svg",
     modeNote: "Diproses 100% di browser tanpa mengirim gambar ke server.",
+    accept: ".png,.jpg,.jpeg,.webp,.bmp,.gif",
+    dropzoneTitle: "Tarik & lepas PNG, JPG, atau WebP untuk di-trace ke SVG",
+    dropzoneHint:
+      "Optimal untuk logo, ikon, dan ilustrasi datar. Otomatis di-trace dan dioptimasi dengan SVGO di browser.",
+    toolKind: "svg-trace",
   },
   {
     slug: "png-to-webp",
@@ -280,6 +289,11 @@ export const SEO_CONVERSION_PAIRS: SeoPairInfo[] = [
     defaultTab: "convert",
     presetTarget: "webp",
     modeNote: "Diproses 100% di browser.",
+    accept: ".png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.tiff",
+    dropzoneTitle: "Tarik & lepas gambar PNG atau foto untuk diubah ke WebP",
+    dropzoneHint:
+      "Atur kualitas output, crop rasio (1:1, 16:9, OG 1200×630), atau max lebar sebelum download.",
+    toolKind: "image",
   },
   {
     slug: "heic-to-jpg",
@@ -291,6 +305,11 @@ export const SEO_CONVERSION_PAIRS: SeoPairInfo[] = [
     defaultTab: "convert",
     presetTarget: "jpeg",
     modeNote: "Diproses 100% di browser.",
+    accept: ".heic,.heif,.jpg,.jpeg,.png",
+    dropzoneTitle: "Tarik & lepas foto HEIC / HEIF dari iPhone untuk diubah ke JPEG",
+    dropzoneHint:
+      "Konversi foto HEIC secara massal (batch) langsung di browser Anda.",
+    toolKind: "image",
   },
   {
     slug: "docx-to-pdf",
@@ -302,6 +321,11 @@ export const SEO_CONVERSION_PAIRS: SeoPairInfo[] = [
     defaultTab: "convert",
     presetTarget: "pdf",
     modeNote: "Diproses via Worker terisolasi & Cloudflare R2 (auto-hapus).",
+    accept: ".docx,.doc,.odt,.rtf,.xlsx,.pptx,.md,.html,.txt",
+    dropzoneTitle: "Tarik & lepas file DOCX, DOC, ODT, PPTX, atau XLSX ke PDF",
+    dropzoneHint:
+      "Mendukung konversi ke PDF, HTML, dan TXT melalui LibreOffice Worker dengan penyimpanan sementara R2.",
+    toolKind: "document",
   },
   {
     slug: "svg-to-png",
@@ -313,6 +337,11 @@ export const SEO_CONVERSION_PAIRS: SeoPairInfo[] = [
     defaultTab: "convert",
     presetTarget: "png",
     modeNote: "Diproses 100% di browser.",
+    accept: ".svg",
+    dropzoneTitle: "Tarik & lepas file vektor SVG untuk di-render ke PNG / Favicon Pack",
+    dropzoneHint:
+      "Render ke resolusi tajam sesuai max lebar atau ekspor paket favicon lengkap (.zip).",
+    toolKind: "image",
   },
   {
     slug: "json-to-csv",
@@ -323,5 +352,9 @@ export const SEO_CONVERSION_PAIRS: SeoPairInfo[] = [
       "Konversi format data terstruktur antar JSON, CSV, YAML, XML, dan Excel XLSX lengkap dengan preview tabel.",
     defaultTab: "data",
     modeNote: "Diproses 100% di browser.",
+    accept: ".json,.csv,.yaml,.yml,.xml,.xlsx",
+    dropzoneTitle: "Konversi JSON, CSV, YAML, XML, dan XLSX",
+    dropzoneHint: "Paste data langsung atau upload file untuk melihat preview tabel instan.",
+    toolKind: "data",
   },
 ];

@@ -36,7 +36,7 @@ export default async function HomePage({
       </section>
 
       {/* Unified Interactive Workspace */}
-      <FileWorkspace initialTab={initialTab} />
+      <FileWorkspace initialTab={initialTab ?? "convert"} initialPresetTarget={null} />
 
       {/* Architecture Highlights */}
       <section className="mt-16 grid gap-6 md:grid-cols-3">

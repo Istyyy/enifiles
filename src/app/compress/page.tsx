@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { FileWorkspace } from "@/components/workspace/file-workspace";
 
 export const metadata: Metadata = {
@@ -10,6 +12,16 @@ export const metadata: Metadata = {
 export default function CompressPage(): React.ReactElement {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mb-6">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Kembali ke Semua Alat
+        </Link>
+      </div>
+
       <section className="mb-10 max-w-3xl space-y-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-accent">
           Universal Compressor
@@ -23,7 +35,12 @@ export default function CompressPage(): React.ReactElement {
         </p>
       </section>
 
-      <FileWorkspace initialTab="compress" />
+      <FileWorkspace
+        initialTab="compress"
+        initialPresetTarget={null}
+        hideTabs
+        toolKind="compress-all"
+      />
     </div>
   );
 }

@@ -66,7 +66,12 @@ export default async function ConvertPairPage({
 
       <FileWorkspace
         initialTab={info.defaultTab}
-        initialPresetTarget={info.presetTarget}
+        initialPresetTarget={info.presetTarget ?? null}
+        hideTabs
+        accept={info.accept}
+        dropzoneTitle={info.dropzoneTitle}
+        dropzoneHint={info.dropzoneHint}
+        toolKind={info.toolKind}
       />
     </div>
   );

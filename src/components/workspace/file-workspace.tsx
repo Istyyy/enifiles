@@ -91,24 +91,40 @@ const TABS: Array<{ id: WorkspaceTab; label: string; icon: React.ReactNode }> = 
 export function FileWorkspace({
   initialTab,
   initialPresetTarget,
+  hideTabs = false,
+  accept,
+  dropzoneTitle,
+  dropzoneHint,
+  toolKind,
 }: {
   initialTab?: WorkspaceTab;
-  initialPresetTarget?: string;
+  initialPresetTarget?: string | null;
+  hideTabs?: boolean;
+  accept?: string;
+  dropzoneTitle?: string;
+  dropzoneHint?: string;
+  toolKind?: "svg-trace" | "image" | "document" | "data" | "compress-all";
 }): React.ReactElement {
   const {
     activeTab,
     setActiveTab,
     strictLocal,
+    setStrictLocal,
     preferredTarget,
     setPreferredTarget,
   } = useWorkspace();
+
+  const currentTab: WorkspaceTab =
+    hideTabs && initialTab ? initialTab : activeTab;
 
   React.useEffect(() => {
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab, setActiveTab]);
 
   React.useEffect(() => {
-    if (initialPresetTarget) setPreferredTarget(initialPresetTarget);
+    if (initialPresetTarget !== undefined) {
+      setPreferredTarget(initialPresetTarget);
+    }
   }, [initialPresetTarget, setPreferredTarget]);
 
   const [queue, setQueue] = React.useState<QueueItem[]>([]);
@@ -334,7 +350,7 @@ export function FileWorkspace({
       const cat = classifyExtension(ext);
       const parsedMaxWidth = maxWidth.trim() ? Number.parseInt(maxWidth, 10) : undefined;
 
-      if (activeTab === "compress") {
+      if (currentTab === "compress") {
         if (compressMode === "strip-exif") {
           const stripped = await stripFileMetadata(item.file);
           const url = URL.createObjectURL(stripped.blob);
@@ -614,7 +630,7 @@ export function FileWorkspace({
   ).length;
 
   const getItemLocation = (item: QueueItem): ProcessingLocation => {
-    if (activeTab === "compress") {
+    if (currentTab === "compress") {
       if (compressMode === "strip-exif") return "browser";
       return getCompressLocation(
         item.file.name,
@@ -627,37 +643,107 @@ export function FileWorkspace({
 
   return (
     <div className="space-y-6">
-      {/* Mode Switcher */}
-      <div
-        role="tablist"
-        aria-label="Mode Workspace EniFiles"
-        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5"
-      >
-        {TABS.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              role="tab"
-              type="button"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors cursor-pointer",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                active
-                  ? "bg-accent-soft text-accent"
-                  : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-              )}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Mode Switcher (hanya di workspace utama) */}
+      {!hideTabs && (
+        <div
+          role="tablist"
+          aria-label="Mode Workspace EniFiles"
+          className="inline-flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5"
+        >
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors cursor-pointer",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  active
+                    ? "bg-accent-soft text-accent"
+                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                )}
+              >
+                {tab.icon}
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {strictLocal && (
+      {/* Quick Compression Mode Selector untuk /compress */}
+      {toolKind === "compress-all" && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(
+            [
+              {
+                id: "smart",
+                title: "Smart Compress",
+                desc: "Otomatis optimasi Gambar & PDF",
+              },
+              {
+                id: "zip",
+                title: "Arsip .ZIP",
+                desc: "Bungkus semua file jadi ZIP",
+              },
+              {
+                id: "tar.gz",
+                title: "Arsip .TAR.GZ",
+                desc: "Kompresi Gzip untuk banyak file",
+              },
+              {
+                id: "strip-exif",
+                title: "Hapus EXIF & Metadata",
+                desc: "Bersihkan GPS foto & info PDF",
+              },
+            ] as const
+          ).map((mode) => {
+            const active = compressMode === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => setCompressMode(mode.id)}
+                className={cn(
+                  "rounded-xl border p-4 text-left transition-colors cursor-pointer",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  active
+                    ? "border-accent bg-accent-soft"
+                    : "border-border bg-surface hover:bg-surface-muted"
+                )}
+              >
+                <div
+                  className={cn(
+                    "text-sm font-semibold",
+                    active ? "text-accent" : "text-foreground"
+                  )}
+                >
+                  {mode.title}
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground">{mode.desc}</div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {strictLocal && toolKind === "document" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-warning">
+          <span>
+            <strong>Strict Local Mode aktif:</strong> Konversi DOCX/Office → PDF membutuhkan
+            Cloud R2 + LibreOffice Worker.
+          </span>
+          <Button variant="secondary" size="sm" onClick={() => setStrictLocal(false)}>
+            Aktifkan Hybrid Mode
+          </Button>
+        </div>
+      )}
+
+      {strictLocal && toolKind !== "document" && (
         <div className="flex items-center gap-2.5 rounded-xl border border-success/30 bg-success-bg px-4 py-3 text-sm text-success">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>
@@ -667,10 +753,10 @@ export function FileWorkspace({
         </div>
       )}
 
-      {activeTab === "pdf" && <PdfToolsPanel />}
-      {activeTab === "data" && <DataToolsPanel />}
+      {currentTab === "pdf" && <PdfToolsPanel />}
+      {currentTab === "data" && <DataToolsPanel />}
 
-      {(activeTab === "convert" || activeTab === "compress") && (
+      {(currentTab === "convert" || currentTab === "compress") && (
         <>
           {/* Unified Dropzone */}
           <Card
@@ -694,6 +780,7 @@ export function FileWorkspace({
             <input
               ref={fileInputRef}
               type="file"
+              accept={accept}
               multiple
               onChange={(e) => {
                 if (e.target.files) void addFiles(e.target.files);
@@ -706,14 +793,25 @@ export function FileWorkspace({
                 <UploadCloud className="h-7 w-7" />
               </span>
               <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                {activeTab === "convert"
-                  ? "Tarik & lepas file apa saja untuk dikonversi"
-                  : "Tarik & lepas file untuk dikompresi"}
+                {dropzoneTitle ??
+                  (currentTab === "convert"
+                    ? "Tarik & lepas file apa saja untuk dikonversi"
+                    : compressMode === "zip"
+                      ? "Tarik & lepas file apa saja untuk dikemas menjadi .ZIP"
+                      : compressMode === "tar.gz"
+                        ? "Tarik & lepas file apa saja untuk dikemas menjadi .TAR.GZ"
+                        : compressMode === "strip-exif"
+                          ? "Tarik & lepas foto atau PDF untuk menghapus metadata/EXIF"
+                          : "Tarik & lepas gambar, PDF, atau file untuk dikompresi")}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Mendukung gambar (PNG, JPG, WebP, AVIF, HEIC, SVG), dokumen (DOCX, XLSX, PPTX,
-                MD, PDF), data (CSV, JSON, YAML, XML), hingga arsip ZIP/TAR.GZ. Anda juga bisa
-                paste gambar (<kbd className="rounded border border-border px-1.5 py-0.5 text-xs">Ctrl+V</kbd>).
+                {dropzoneHint ?? (
+                  <>
+                    Mendukung gambar (PNG, JPG, WebP, AVIF, HEIC, SVG), dokumen (DOCX, XLSX, PPTX,
+                    MD, PDF), data (CSV, JSON, YAML, XML), hingga arsip ZIP/TAR.GZ. Anda juga bisa
+                    paste gambar (<kbd className="rounded border border-border px-1.5 py-0.5 text-xs">Ctrl+V</kbd>).
+                  </>
+                )}
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-3">
                 <Button variant="primary" onClick={() => fileInputRef.current?.click()}>
@@ -731,7 +829,86 @@ export function FileWorkspace({
 
           {/* Contextual Controls */}
           <Card variant="muted" className="p-4 sm:p-5">
-            {activeTab === "convert" ? (
+            {currentTab === "convert" && toolKind === "document" ? (
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-foreground">
+                    Pipeline Dokumen: LibreOffice Headless + Cloudflare R2
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Format didukung: DOCX, DOC, ODT, RTF, XLSX, PPTX, MD, HTML, TXT → PDF / HTML / TXT.
+                    File sementara otomatis terhapus dari storage setelah TTL.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="accent">Output Default: PDF</Badge>
+                  <Badge variant="outline">Auto-Hapus 1 Jam</Badge>
+                </div>
+              </div>
+            ) : currentTab === "convert" && toolKind === "svg-trace" ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <label htmlFor="conv-svg-mode" className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    Mode Warna Vector Tracing
+                  </label>
+                  <Select
+                    id="conv-svg-mode"
+                    value={svgMode}
+                    onChange={(e) => setSvgMode(e.target.value as SvgTraceMode)}
+                  >
+                    <option value="color">Color (Multi-warna)</option>
+                    <option value="mono">Monochrome (Hitam-Putih)</option>
+                  </Select>
+                </div>
+
+                <div>
+                  <label htmlFor="conv-svg-detail" className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    Tingkat Detail Path
+                  </label>
+                  <Select
+                    id="conv-svg-detail"
+                    value={svgDetail}
+                    onChange={(e) =>
+                      setSvgDetail(e.target.value as "low" | "medium" | "high")
+                    }
+                  >
+                    <option value="low">Low (Path Sederhana)</option>
+                    <option value="medium">Medium (Seimbang)</option>
+                    <option value="high">High (Detail Tinggi)</option>
+                  </Select>
+                </div>
+
+                <div>
+                  <label htmlFor="conv-aspect" className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    Crop / Rasio
+                  </label>
+                  <Select
+                    id="conv-aspect"
+                    value={aspectPreset}
+                    onChange={(e) => setAspectPreset(e.target.value as AspectPreset)}
+                  >
+                    <option value="original">Asli (Original)</option>
+                    <option value="1:1">1:1 (Square)</option>
+                    <option value="16:9">16:9 (Widescreen)</option>
+                  </Select>
+                </div>
+
+                <div>
+                  <label htmlFor="conv-maxw" className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    Max Lebar Trace (px)
+                  </label>
+                  <Input
+                    id="conv-maxw"
+                    type="number"
+                    min={16}
+                    max={2048}
+                    placeholder="Default: 1024"
+                    value={maxWidth}
+                    onChange={(e) => setMaxWidth(e.target.value)}
+                  />
+                </div>
+              </div>
+            ) : currentTab === "convert" ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <label htmlFor="conv-quality" className="mb-1.5 block text-xs font-medium text-muted-foreground">
@@ -922,7 +1099,7 @@ export function FileWorkspace({
 
                   <Button variant="primary" size="sm" onClick={() => void handleProcessAll()}>
                     <Sparkles className="h-4 w-4" />
-                    {activeTab === "convert" ? "Convert Semua" : "Compress Semua"}
+                    {currentTab === "convert" ? "Convert Semua" : "Compress Semua"}
                   </Button>
 
                   <Button
@@ -1001,7 +1178,7 @@ export function FileWorkspace({
 
                         {/* Target & Actions */}
                         <div className="flex flex-wrap items-center gap-2">
-                          {activeTab === "convert" && availableTargets.length > 0 && (
+                          {currentTab === "convert" && availableTargets.length > 0 && (
                             <div className="flex items-center gap-2">
                               <Select
                                 aria-label={`Format target untuk ${item.file.name}`}
@@ -1052,7 +1229,7 @@ export function FileWorkspace({
                               size="sm"
                               onClick={() => void processSingleItem(item)}
                             >
-                              {activeTab === "convert" ? "Convert" : "Compress"}
+                              {currentTab === "convert" ? "Convert" : "Compress"}
                             </Button>
                           ) : null}
 
@@ -1134,7 +1311,7 @@ export function FileWorkspace({
                       </div>
 
                       {/* Contextual Warning (mis. PNG -> SVG) */}
-                      {activeTab === "convert" && targetObj?.warning && (
+                      {currentTab === "convert" && targetObj?.warning && (
                         <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-bg px-3 py-2 text-xs text-warning">
                           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           <span>{targetObj.warning}</span>

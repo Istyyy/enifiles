@@ -38,6 +38,18 @@ export function Footer(): React.ReactElement {
           >
             Compress Files
           </Link>
+          <Link
+            href="/pdf-tools"
+            className="text-accent hover:underline"
+          >
+            PDF Tools
+          </Link>
+          <Link
+            href="/data"
+            className="text-accent hover:underline"
+          >
+            Data Converter
+          </Link>
         </div>
       </div>
     </footer>
