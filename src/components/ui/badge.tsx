@@ -13,13 +13,15 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
 }
 
+// Micro labels use the mono uppercase voice introduced by the footer.
+// No border, no glow: the background tint carries the state.
 const variantClasses: Record<BadgeVariant, string> = {
-  default: "bg-surface-muted text-foreground border-border",
-  accent: "bg-accent-soft text-accent border-accent/20",
-  outline: "bg-transparent text-muted-foreground border-border",
-  success: "bg-success-bg text-success border-success/30",
-  danger: "bg-danger-bg text-danger border-danger/30",
-  warning: "bg-warning-bg text-warning border-warning/30",
+  default: "bg-surface-muted text-foreground",
+  accent: "bg-accent-soft text-accent-hover",
+  outline: "bg-transparent text-muted-foreground ring-1 ring-inset ring-border",
+  success: "bg-success-bg text-success",
+  danger: "bg-danger-bg text-danger",
+  warning: "bg-warning-bg text-warning",
 };
 
 export function Badge({
@@ -30,7 +32,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium leading-none",
+        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs font-medium uppercase leading-none",
         variantClasses[variant],
         className
       )}

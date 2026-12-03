@@ -23,12 +23,12 @@ export function BeforeAfterSlider({
   const [position, setPosition] = React.useState(50);
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface-muted p-4">
+    <div className="space-y-3 rounded-xl bg-surface-muted p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-medium text-muted-foreground">
           {beforeLabel}: <strong className="text-foreground">{formatBytes(beforeSize)}</strong>
         </span>
-        <span className="rounded-md border border-success/30 bg-success-bg px-2 py-0.5 font-semibold text-success">
+        <span className="rounded-md bg-success-bg px-2 py-0.5 font-semibold text-success">
           {formatSavingsPercent(beforeSize, afterSize)}
         </span>
         <span className="font-medium text-muted-foreground">
@@ -36,7 +36,7 @@ export function BeforeAfterSlider({
         </span>
       </div>
 
-      <div className="relative h-64 w-full overflow-hidden rounded-lg border border-border bg-background select-none">
+      <div className="relative h-64 w-full overflow-hidden rounded-lg bg-background select-none">
         {/* After image (full width) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

@@ -20,3 +20,9 @@ next-env.d.ts
 .DS_Store
 *.tsbuildinfo
 npm-debug.log*
+
+#internal
+DEPLOY.md
+DESIGN.md
+FOOTER.md
+PRD.md

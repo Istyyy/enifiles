@@ -180,11 +180,11 @@ export function CommandPalette({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-surface shadow-md"
+        className="w-full max-w-xl overflow-hidden rounded-xl bg-surface shadow-md"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-3 px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
             ref={inputRef}
@@ -195,7 +195,7 @@ export function CommandPalette({
               setActiveIndex(0);
             }}
             placeholder="Ketik format atau aksi (mis. png to svg, docx, compress, exif)..."
-            className="min-h-8 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="min-h-8 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
           <button
             type="button"
@@ -232,7 +232,7 @@ export function CommandPalette({
                     )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-background">
                         {categoryIcons[item.category]}
                       </span>
                       <div className="min-w-0">
@@ -243,7 +243,7 @@ export function CommandPalette({
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                      <span className="rounded-md bg-surface-muted px-2 py-0.5 font-mono text-xs uppercase text-muted-foreground">
                         {item.category}
                       </span>
                       <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -255,7 +255,7 @@ export function CommandPalette({
           )}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-border bg-surface-muted px-4 py-2 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between bg-surface-muted px-4 py-2 text-xs text-muted-foreground">
           <span>Gunakan ↑ ↓ untuk navigasi, Enter untuk pilih</span>
           <span>Esc untuk tutup</span>
         </div>

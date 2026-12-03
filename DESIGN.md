@@ -318,3 +318,23 @@ Success      #047857 / #6ee7b7
 Danger       #b91c1c / #fca5a5
 Warning      #b45309 / #fbbf24
 ```
+
+---
+
+## 11. Bahasa Visual Footer (v2)
+
+Referensi: `FOOTER.md`. Diterapkan ke seluruh frontend, bukan hanya footer.
+
+| Keputusan | Aturan | Alasan satu baris |
+|---|---|---|
+| Label mikro | mono, uppercase, 12px, tracking normal | Memisahkan metadata teknis dari heading sans, dan memberi kontras skala ekstrem ala referensi |
+| Permukaan datar | Card tanpa border dan tanpa shadow | Border 1.22:1 tidak terbaca (WCAG 1.4.11), shadow di semua komponen menghapus hierarki |
+| Border | Hanya untuk kontrol form (`--border-strong`, 4.55:1) dan affordance fungsional (dropzone, tabel, handle slider) | Batas kontrol wajib 3:1, dekorasi tidak |
+| Wordmark | Teks raksasa dengan gradient dan fade kanan di footer | Motif identitas tunggal yang diulang, bukan dekorasi per section |
+| Aksen | Satu biru, dipakai untuk aksi, tautan, status aktif | Aksen di mana-mana berhenti jadi aksen |
+| Tema | Gelap default, terang setara | Produk file utility, bukan konten editorial |
+
+**Dial:** ENERGY 1 / RHYTHM 2 / MOTION 1.
+
+**Aksesibilitas:** teks aksen di atas `accent-soft` memakai `text-accent-hover` (5.82:1 terang, 5.90:1 gelap). `text-accent` di atas `accent-soft` hanya 4.49:1 dan gagal AA.
+

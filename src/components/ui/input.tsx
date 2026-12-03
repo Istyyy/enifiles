@@ -16,7 +16,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           "focus:outline-none focus:ring-2",
           hasError
             ? "border-destructive focus:ring-destructive/20"
-            : "border-border focus:ring-accent",
+            : "border-border-strong focus:ring-accent",
           "disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
@@ -41,8 +41,9 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           "focus:outline-none focus:ring-2",
           hasError
             ? "border-destructive focus:ring-destructive/20"
-            : "border-border focus:ring-accent",
+            : "border-border-strong focus:ring-accent",
           "disabled:cursor-not-allowed disabled:opacity-50",
+          "cursor-pointer",
           className
         )}
         {...props}

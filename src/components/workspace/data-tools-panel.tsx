@@ -196,7 +196,7 @@ export function DataToolsPanel(): React.ReactElement {
       </div>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div className="mt-4 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -215,7 +215,7 @@ export function DataToolsPanel(): React.ReactElement {
             }}
             rows={11}
             spellCheck={false}
-            className="w-full rounded-lg border border-border bg-background p-3 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full rounded-lg border border-border-strong bg-background p-3 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
@@ -241,7 +241,7 @@ export function DataToolsPanel(): React.ReactElement {
             value={outputText}
             rows={11}
             spellCheck={false}
-            className="w-full rounded-lg border border-border bg-surface-muted p-3 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full rounded-lg border border-border-strong bg-surface-muted p-3 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
       </div>

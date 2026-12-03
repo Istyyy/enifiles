@@ -15,7 +15,6 @@ import {
   Loader2,
   QrCode,
   ShieldCheck,
-  Sparkles,
   Trash2,
   UploadCloud,
   XCircle,
@@ -648,7 +647,7 @@ export function FileWorkspace({
         <div
           role="tablist"
           aria-label="Mode Workspace EniFiles"
-          className="inline-flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5"
+          className="inline-flex flex-wrap gap-1.5 rounded-xl bg-surface p-1.5"
         >
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
@@ -660,10 +659,10 @@ export function FileWorkspace({
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors cursor-pointer",
+                  "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 font-mono text-xs uppercase transition-colors cursor-pointer",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                   active
-                    ? "bg-accent-soft text-accent"
+                    ? "bg-accent-soft text-accent-hover"
                     : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                 )}
               >
@@ -709,17 +708,17 @@ export function FileWorkspace({
                 type="button"
                 onClick={() => setCompressMode(mode.id)}
                 className={cn(
-                  "rounded-xl border p-4 text-left transition-colors cursor-pointer",
+                  "rounded-xl p-4 text-left transition-colors cursor-pointer",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                   active
-                    ? "border-accent bg-accent-soft"
-                    : "border-border bg-surface hover:bg-surface-muted"
+                    ? "bg-accent-soft"
+                    : "bg-surface-muted hover:bg-surface"
                 )}
               >
                 <div
                   className={cn(
                     "text-sm font-semibold",
-                    active ? "text-accent" : "text-foreground"
+                    active ? "text-accent-hover" : "text-foreground"
                   )}
                 >
                   {mode.title}
@@ -732,7 +731,7 @@ export function FileWorkspace({
       )}
 
       {strictLocal && toolKind === "document" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-warning">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warning-bg px-4 py-3 text-sm text-warning">
           <span>
             <strong>Strict Local Mode aktif:</strong> Konversi DOCX/Office → PDF membutuhkan
             Cloud R2 + LibreOffice Worker.
@@ -744,7 +743,7 @@ export function FileWorkspace({
       )}
 
       {strictLocal && toolKind !== "document" && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-success/30 bg-success-bg px-4 py-3 text-sm text-success">
+        <div className="flex items-center gap-2.5 rounded-xl bg-success-bg px-4 py-3 text-sm text-success">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>
             <strong>Strict Local Mode aktif:</strong> Semua proses dikunci di browser Anda
@@ -761,10 +760,10 @@ export function FileWorkspace({
           {/* Unified Dropzone */}
           <Card
             className={cn(
-              "border-dashed p-8 text-center transition-colors sm:p-10",
+              "border border-dashed p-8 text-center transition-colors sm:p-10",
               isDragging
                 ? "border-accent bg-accent-soft"
-                : "border-border bg-surface hover:border-accent/50"
+                : "border-border-strong/50 bg-surface hover:border-accent/60"
             )}
             onDragOver={(e) => {
               e.preventDefault();
@@ -789,8 +788,8 @@ export function FileWorkspace({
               className="hidden"
             />
             <div className="mx-auto flex max-w-lg flex-col items-center gap-3">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent-soft text-accent">
-                <UploadCloud className="h-7 w-7" />
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                <UploadCloud className="h-7 w-7" aria-hidden="true" />
               </span>
               <h2 className="text-lg font-semibold tracking-tight text-foreground">
                 {dropzoneTitle ??
@@ -822,7 +821,7 @@ export function FileWorkspace({
           </Card>
 
           {globalNotice && (
-            <div className="rounded-xl border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-danger">
+            <div className="rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
               {globalNotice}
             </div>
           )}
@@ -1098,7 +1097,6 @@ export function FileWorkspace({
                   )}
 
                   <Button variant="primary" size="sm" onClick={() => void handleProcessAll()}>
-                    <Sparkles className="h-4 w-4" />
                     {currentTab === "convert" ? "Convert Semua" : "Compress Semua"}
                   </Button>
 
@@ -1137,7 +1135,7 @@ export function FileWorkspace({
                       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         {/* File Identity */}
                         <div className="flex min-w-0 items-start gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-muted text-xs font-bold uppercase text-muted-foreground">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-xs font-bold uppercase text-muted-foreground">
                             {getExtension(item.file.name).slice(0, 4) || "FILE"}
                           </div>
                           <div className="min-w-0 space-y-1">
@@ -1217,7 +1215,7 @@ export function FileWorkspace({
                                     );
                                   }}
                                 >
-                                  Apply all
+                                  Terapkan ke semua
                                 </Button>
                               )}
                             </div>
@@ -1312,7 +1310,7 @@ export function FileWorkspace({
 
                       {/* Contextual Warning (mis. PNG -> SVG) */}
                       {currentTab === "convert" && targetObj?.warning && (
-                        <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-bg px-3 py-2 text-xs text-warning">
+                        <div className="mt-3 flex items-start gap-2 rounded-lg bg-warning-bg px-3 py-2 text-xs text-warning">
                           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           <span>{targetObj.warning}</span>
                         </div>
@@ -1323,13 +1321,13 @@ export function FileWorkspace({
                         <div className="mt-3 flex items-center gap-2 text-xs text-success">
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                           <span>
-                            {item.progressText} — <strong>{item.resultFilename}</strong>
+                            {item.progressText}, <strong>{item.resultFilename}</strong>
                           </span>
                         </div>
                       )}
 
                       {item.status === "error" && item.error && (
-                        <div className="mt-3 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2 text-xs text-danger">
+                        <div className="mt-3 flex items-start gap-2 rounded-lg bg-danger-bg px-3 py-2 text-xs text-danger">
                           <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           <span>{item.error}</span>
                         </div>

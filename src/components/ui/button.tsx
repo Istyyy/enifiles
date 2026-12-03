@@ -11,13 +11,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-solid text-accent-foreground hover:bg-accent-solid-hover shadow-sm",
+    "bg-accent-solid text-accent-foreground hover:bg-accent-solid-hover",
   secondary:
-    "bg-surface text-foreground border border-border hover:bg-surface-muted",
+    "bg-surface text-foreground hover:bg-surface-muted",
   ghost:
     "bg-transparent text-muted-foreground hover:bg-surface-muted hover:text-foreground",
   destructive:
-    "bg-destructive text-accent-foreground hover:bg-destructive-hover shadow-sm",
+    "bg-destructive text-accent-foreground hover:bg-destructive-hover",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

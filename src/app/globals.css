@@ -8,6 +8,9 @@
   --text: #0f172a;
   --text-muted: #475569;
   --border: #e2e8f0;
+  /* Border for form controls: #e2e8f0 is 1.23:1 on white, below the 3:1
+     non-text minimum, so inputs need a darker edge than decorative borders. */
+  --border-strong: #64748b;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-solid: #2563eb;
@@ -23,6 +26,7 @@
   --warning-bg: #fffbeb;
   --destructive: #dc2626;
   --destructive-hover: #b91c1c;
+  --footer-bg: #e6e9f2;
 }
 
 .dark {
@@ -32,6 +36,7 @@
   --text: #f1f5f9;
   --text-muted: #94a3b8;
   --border: #1e293b;
+  --border-strong: #64748b;
   --accent: #3b82f6;
   --accent-hover: #60a5fa;
   /* Blue 600/700 untuk teks putih pada tombol primary agar kontras >= 4.5:1 di mode gelap */
@@ -48,6 +53,7 @@
   --warning-bg: rgba(251, 191, 36, 0.1);
   --destructive: #dc2626;
   --destructive-hover: #b91c1c;
+  --footer-bg: #0b1120;
 }
 
 @theme inline {
@@ -57,6 +63,7 @@
   --color-foreground: var(--text);
   --color-muted-foreground: var(--text-muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-solid: var(--accent-solid);
@@ -71,6 +78,7 @@
   --color-warning-bg: var(--warning-bg);
   --color-destructive: var(--destructive);
   --color-destructive-hover: var(--destructive-hover);
+  --color-footer: var(--footer-bg);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 

@@ -71,7 +71,7 @@ export function ShareModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-md"
+        className="w-full max-w-md rounded-xl bg-surface p-6 shadow-md"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -97,7 +97,7 @@ export function ShareModal({
           </Button>
         </div>
 
-        <div className="mt-5 flex justify-center rounded-xl border border-border bg-white p-4">
+        <div className="mt-5 flex justify-center rounded-xl bg-white p-4">
           {qrDataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={qrDataUrl} alt="QR Code Share Link" className="h-48 w-48" />
@@ -114,7 +114,7 @@ export function ShareModal({
             readOnly
             value={shareUrl}
             aria-label="URL Share Sementara"
-            className="min-h-11 flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+            className="min-h-11 flex-1 rounded-lg border border-border-strong bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
           />
           <Button variant="primary" onClick={handleCopy}>
             {copied ? (

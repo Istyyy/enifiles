@@ -291,13 +291,13 @@ export function PdfToolsPanel(): React.ReactElement {
         </div>
 
         {error && (
-          <div className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-danger">
+          <div className="mt-4 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
             {error}
           </div>
         )}
 
         {statusMessage && (
-          <div className="mt-4 rounded-lg border border-success/30 bg-success-bg px-4 py-3 text-sm text-success">
+          <div className="mt-4 rounded-lg bg-success-bg px-4 py-3 text-sm text-success">
             {statusMessage}
           </div>
         )}
@@ -323,9 +323,9 @@ export function PdfToolsPanel(): React.ReactElement {
               {pages.map((p, idx) => (
                 <div
                   key={p.id}
-                  className="flex flex-col rounded-xl border border-border bg-surface-muted p-3"
+                  className="flex flex-col rounded-xl bg-surface-muted p-3"
                 >
-                  <div className="relative flex h-44 items-center justify-center overflow-hidden rounded-lg border border-border bg-background">
+                  <div className="relative flex h-44 items-center justify-center overflow-hidden rounded-lg bg-background">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={p.thumbnailUrl}
@@ -383,7 +383,7 @@ export function PdfToolsPanel(): React.ReactElement {
         )}
 
         {subMode === "split" && sourceFiles[0] && (
-          <div className="mt-6 space-y-4 rounded-xl border border-border bg-surface-muted p-4">
+          <div className="mt-6 space-y-4 rounded-xl bg-surface-muted p-4">
             <p className="text-sm text-foreground">
               File aktif: <strong>{sourceFiles[0].name}</strong> ({pages.length} halaman)
             </p>
@@ -410,7 +410,7 @@ export function PdfToolsPanel(): React.ReactElement {
         )}
 
         {subMode === "security" && sourceFiles[0] && (
-          <div className="mt-6 space-y-4 rounded-xl border border-border bg-surface-muted p-4">
+          <div className="mt-6 space-y-4 rounded-xl bg-surface-muted p-4">
             <div className="flex flex-wrap gap-2">
               <Button
                 variant={secAction === "protect-pdf" ? "primary" : "secondary"}
@@ -458,7 +458,7 @@ export function PdfToolsPanel(): React.ReactElement {
                 <a
                   href={secResultUrl}
                   download={secResultName}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-success/30 bg-success-bg px-4 text-sm font-medium text-success hover:opacity-90"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-success-bg px-4 text-sm font-medium text-success hover:opacity-90"
                 >
                   <Download className="h-4 w-4" />
                   Download {secResultName}

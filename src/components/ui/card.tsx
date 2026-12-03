@@ -8,10 +8,12 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   interactive?: boolean;
 }
 
+// Flat surfaces, no border and no shadow: separation comes from the background
+// step and whitespace, the same rule the footer uses (FOOTER.md §3).
 const variantClasses: Record<CardVariant, string> = {
-  default: "bg-surface border border-border",
-  muted: "bg-surface-muted border border-border",
-  highlight: "bg-gradient-to-br from-surface to-accent-soft border border-accent/25",
+  default: "bg-surface",
+  muted: "bg-surface-muted",
+  highlight: "bg-accent-soft",
 };
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
@@ -20,10 +22,9 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          "rounded-xl shadow-none",
+          "rounded-xl",
           variantClasses[variant],
-          interactive &&
-            "transition-all duration-150 hover:border-accent/50 hover:-translate-y-0.5",
+          interactive && "transition-colors hover:bg-surface-muted",
           className
         )}
         {...props}

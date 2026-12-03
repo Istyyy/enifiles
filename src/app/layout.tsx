@@ -14,7 +14,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "EniFiles — Convert & Compress All Files",
+    default: "EniFiles: Convert & Compress All Files",
     template: "%s | EniFiles",
   },
   description:

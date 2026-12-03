@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Archive, Cloud, ShieldCheck } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { FileWorkspace } from "@/components/workspace/file-workspace";
 import { type WorkspaceTab } from "@/types/common";
 
@@ -9,6 +8,27 @@ interface HomePageProps {
 }
 
 const VALID_TABS = new Set<WorkspaceTab>(["convert", "compress", "pdf", "data"]);
+
+// Flat numbered rows instead of three identical cards: the three points are
+// equally weighted facts, so they need no card shell, only a mono index for
+// scanning (R-14, R-05).
+const HIGHLIGHTS = [
+  {
+    icon: ShieldCheck,
+    title: "Privat di Browser",
+    body: "Konversi gambar, PNG ke SVG, EXIF stripper, PDF organizer, data JSON/CSV, dan ZIP berjalan lokal tanpa mengunggah file ke server.",
+  },
+  {
+    icon: Cloud,
+    title: "Cloudflare R2 Ephemeral",
+    body: "Konversi dokumen berat (DOCX ke PDF, compress PDF) memakai worker terisolasi dan bucket R2 privat yang terhapus otomatis setelah TTL.",
+  },
+  {
+    icon: Archive,
+    title: "Compress All Files",
+    body: "Kompres gambar dengan Before/After slider, perkecil PDF dengan preset DPI, atau kemas banyak file apa pun menjadi .zip atau .tar.gz.",
+  },
+] as const;
 
 export default async function HomePage({
   searchParams,
@@ -23,8 +43,8 @@ export default async function HomePage({
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       {/* Hero */}
       <section className="mb-10 max-w-3xl space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-          Calm Technical File Workspace
+        <p className="font-mono text-xs font-medium uppercase text-accent">
+          File Workspace
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
           Convert &amp; Compress Semua File dalam Satu Tempat
@@ -39,45 +59,24 @@ export default async function HomePage({
       <FileWorkspace initialTab={initialTab ?? "convert"} initialPresetTarget={null} />
 
       {/* Architecture Highlights */}
-      <section className="mt-16 grid gap-6 md:grid-cols-3">
-        <Card className="p-6">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-success/30 bg-success-bg text-success">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <h3 className="text-base font-semibold tracking-tight text-foreground">
-            Privat di Browser
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Konversi gambar, PNG → SVG, EXIF stripper, PDF organizer, data JSON/CSV, dan ZIP
-            berjalan lokal tanpa mengunggah file ke server.
-          </p>
-        </Card>
-
-        <Card className="p-6">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-accent/25 bg-accent-soft text-accent">
-            <Cloud className="h-5 w-5" />
-          </div>
-          <h3 className="text-base font-semibold tracking-tight text-foreground">
-            Cloudflare R2 Ephemeral
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Konversi dokumen berat (DOCX → PDF, compress PDF) memakai worker terisolasi dan
-            bucket R2 privat yang terhapus otomatis setelah TTL.
-          </p>
-        </Card>
-
-        <Card className="p-6">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface-muted text-foreground">
-            <Archive className="h-5 w-5" />
-          </div>
-          <h3 className="text-base font-semibold tracking-tight text-foreground">
-            Compress All Files
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Kompres gambar dengan Before/After slider, perkecil PDF dengan preset DPI, atau
-            kemas banyak file apa pun menjadi `.zip` / `.tar.gz`.
-          </p>
-        </Card>
+      <section className="mt-16 grid gap-8 md:grid-cols-3">
+        {HIGHLIGHTS.map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <div key={item.title} className="space-y-2">
+              <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
+                {item.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {item.body}
+              </p>
+            </div>
+          );
+        })}
       </section>
     </div>
   );
