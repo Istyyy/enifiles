@@ -890,10 +890,11 @@ export function FileWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-foreground">
-                    Pipeline Dokumen: LibreOffice Headless + Cloudflare R2
+                    Pipeline Dokumen: LibreOffice + pdf2docx + Cloudflare R2
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Format didukung: DOCX, DOC, ODT, RTF, XLSX, PPTX, MD, HTML, TXT → PDF / HTML / TXT.
+                    PDF → DOCX memakai pdf2docx (maks 50 MB; PDF scan butuh OCR lebih dulu).
                     File sementara otomatis terhapus dari storage setelah TTL.
                   </p>
                 </div>

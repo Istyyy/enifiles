@@ -14,7 +14,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-crosextra-carlito \
     fonts-crosextra-caladea \
     ca-certificates \
+    python3 \
+    python3-venv \
+    libglib2.0-0 \
   && rm -rf /var/lib/apt/lists/*
+
+# PDF -> DOCX: pdf2docx menghasilkan paragraf/tabel asli. Venv terpisah dari apt.
+RUN python3 -m venv /opt/pdf2docx \
+  && /opt/pdf2docx/bin/pip install --no-cache-dir --upgrade pip \
+  && /opt/pdf2docx/bin/pip install --no-cache-dir pdf2docx==0.5.13
 
 WORKDIR /app
 COPY package.json package-lock.json* ./

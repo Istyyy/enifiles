@@ -184,7 +184,7 @@ export function getConvertTargets(
         value: "docx",
         label: "DOCX (Word)",
         location: "cloud",
-        description: "Konversi PDF ke dokumen Word via Worker",
+        description: "Paragraf & tabel asli via pdf2docx; maks 50 MB, tanpa OCR",
       });
     }
     return list;

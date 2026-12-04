@@ -12,6 +12,7 @@ services:
       WORKER_URL: http://worker:4000
     expose:
       - "3000"
+    mem_limit: 384m
     depends_on:
       - worker
     networks:
@@ -31,6 +32,7 @@ services:
       WORKER_PORT: 4000
     expose:
       - "4000"
+    mem_limit: 1g
     networks:
       - enifiles_net
 

@@ -61,6 +61,17 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "inputKey tidak cocok dengan jobId" }, { status: 400 });
   }
 
+  // ponytail: pdf2docx makan RAM ~5-10x ukuran file. 50 MB ~250-500 MB; worker 1 GB, serial.
+  const isPdfToDocx =
+    data.targetFormat.toLowerCase() === "docx" && /\.pdf$/i.test(data.inputFilename);
+  const pdfDocxMaxMb = Number(process.env.PDF_TO_DOCX_MAX_MB || 50);
+  if (isPdfToDocx && data.inputSize > pdfDocxMaxMb * 1024 * 1024) {
+    return NextResponse.json(
+      { error: `PDF ke DOCX dibatasi ${pdfDocxMaxMb} MB di server ini.` },
+      { status: 413 }
+    );
+  }
+
   const ttlSeconds = Number(process.env.FILE_TTL_SECONDS || 3600);
   const now = Date.now();
   const shareToken = randomBytes(16).toString("hex");
@@ -100,8 +111,20 @@ export async function POST(request: Request): Promise<NextResponse> {
         options: data.options ?? {},
         storageProvider: getStorageKind(),
       }),
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(330_000),
     });
+
+    if (workerRes.status === 429) {
+      const errBody = (await workerRes.json().catch(() => ({}))) as { error?: string };
+      const message = errBody.error || "Worker sedang sibuk. Coba lagi sebentar.";
+      record.status = "failed";
+      record.error = message;
+      await saveJob(record);
+      return NextResponse.json(
+        { jobId: record.jobId, status: "failed", error: message },
+        { status: 429 }
+      );
+    }
 
     if (!workerRes.ok) {
       const errBody = (await workerRes.json().catch(() => ({}))) as { error?: string };
@@ -135,7 +158,9 @@ export async function POST(request: Request): Promise<NextResponse> {
       err instanceof Error
         ? err.message.includes("fetch failed") || err.message.includes("ECONNREFUSED")
           ? `Conversion Worker tidak terjangkau di ${workerUrl}. Jalankan service worker (Docker / npm run dev di folder worker) untuk pemrosesan dokumen.`
-          : err.message
+          : err.name === "TimeoutError" || /aborted due to timeout/i.test(err.message)
+            ? "Konversi melebihi batas waktu. Coba file yang lebih kecil."
+            : err.message
         : "Konversi server gagal";
 
     record.status = "failed";
